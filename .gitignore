@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 개발하면서 우리끼리 쓰는 파일 (서비스 코드와 관련 없음)
+/.claude/
+/AGENTS.md
+/CLAUDE.md
+/docs/
