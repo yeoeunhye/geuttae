@@ -17,6 +17,7 @@ import { forgetRoom, saveSeat } from "@/frontend/lib/seat-storage";
 import { primaryButton } from "@/frontend/styles/class-names";
 import { resolvePhase, type Phase } from "./find-seat";
 import { HomeTab } from "./home-tab";
+import { KakaoNotice } from "./kakao-notice";
 import { RoomEntrance } from "./room-entrance";
 import { TabBar, type Tab } from "./tab-bar";
 import { useLiveRoom } from "./use-live-room";
@@ -137,7 +138,12 @@ export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
         />
       ),
     });
-  const topBar = <TopBar roomCode={code} views={views} />;
+  const topBar = (
+    <>
+      <TopBar roomCode={code} views={views} />
+      {!ended && <KakaoNotice code={code} token={seat?.token ?? null} />}
+    </>
+  );
 
   // 끝난 방의 결과는 들어온 적 없는 사람도 본다.
   if (!seat && !ended)
