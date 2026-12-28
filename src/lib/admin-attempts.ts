@@ -83,12 +83,12 @@ export async function countAttempt(
   return { status: "busy" };
 }
 
-/** 방이 끝나면 횟수를 남겨 둘 이유가 없다. */
+/** 투표가 끝나면 그때까지의 횟수를 지운다. */
 export async function clearAttempts(roomCode: string) {
   const { error } = await createServerSupabase()
     .from("admin_attempts")
     .delete()
     .eq("room_code", roomCode);
-  // 방은 이미 끝났으므로 정리에 실패해도 결과를 보여 준다.
+  // 투표는 이미 끝났으므로 정리에 실패해도 결과를 보여 준다.
   if (error) console.error(fail("비밀번호 횟수 정리", error));
 }

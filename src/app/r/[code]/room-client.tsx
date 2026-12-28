@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   clearLinkToken,
@@ -12,7 +13,7 @@ import type { RoomView } from "@/lib/rooms";
 import { Dot } from "../../dot";
 import { primaryButton } from "../../styles";
 import { findMeAction } from "./actions";
-import { AdminClose } from "./admin-close";
+import { AdminMenu } from "./admin-menu";
 import { JoinForm } from "./join-form";
 import { Member, type Seat } from "./member";
 import { Result } from "./result";
@@ -27,9 +28,8 @@ type Phase =
   | { name: "choose"; saved: Seat; linked: Seat };
 
 // 컴퓨터에서는 달력이 있는 화면만 넓게 쓴다.
-const narrow = "mx-auto w-full max-w-md pb-10";
-const wide =
-  "mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-4xl";
+const narrow = "mx-auto flex w-full max-w-md flex-1 flex-col";
+const wide = `${narrow} lg:max-w-5xl`;
 
 async function findSeat(code: string, token: string | null) {
   const me = token ? await findMeAction(code, token) : null;
@@ -54,7 +54,7 @@ async function resolvePhase(code: string): Promise<Phase> {
 }
 
 export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
-  const { room, reload, apply } = useLiveRoom(initialRoom);
+  const { room, gone, reload, apply, leave } = useLiveRoom(initialRoom);
   const [phase, setPhase] = useState<Phase>({ name: "checking" });
   const [attempt, setAttempt] = useState(0);
   const { code } = room;
@@ -101,14 +101,45 @@ export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
     setPhase({ name: "member", seat });
   }
 
-  if (room.endedText)
+  if (gone)
+    return (
+      <div className={narrow}>
+        <h1 className="text-large font-extrabold">방을 삭제했어요</h1>
+        <Link href="/" className={`${primaryButton} mt-8`}>
+          처음으로
+        </Link>
+      </div>
+    );
+
+  const ended = room.endedText !== null;
+  const shortText = (room.endedText ?? room.deadlineText).replace(/^\d+년 /, "");
+  const header = (
+    <header className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-title font-bold wrap-anywhere">{room.name}</h1>
+        <p className="text-sub text-ink-soft">
+          {ended ? `${shortText}에` : shortText}{" "}
+          <span className="whitespace-nowrap">
+            {ended ? "투표 종료" : "투표 마감"}
+          </span>
+        </p>
+      </div>
+      <AdminMenu
+        code={code}
+        ended={ended}
+        onClosed={apply}
+        onDeleted={() => {
+          removeSavedToken(code);
+          leave();
+        }}
+      />
+    </header>
+  );
+
+  if (ended)
     return (
       <div className={`${wide} pb-12`}>
-        <h1 className="text-title font-bold wrap-anywhere">{room.name}</h1>
-        <p className="mt-0.5 text-sub text-ink-soft">
-          <strong className="font-semibold text-ink">끝난 방이에요</strong>{" "}
-          {room.endedText.replace(/^\d+년 /, "")}에 끝나서 결과만 볼 수 있어요.
-        </p>
+        {header}
         <Result
           room={room}
           myColor={phase.name === "member" ? phase.seat.me.color : null}
@@ -118,25 +149,17 @@ export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
 
   return (
     <div className={phase.name === "member" ? wide : narrow}>
-      <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-title font-bold wrap-anywhere">{room.name}</h1>
-          <p className="mt-0.5 text-sub text-ink-soft">
-            {room.deadlineText.replace(/^\d+년 /, "")} 마감
-          </p>
-        </div>
-        <AdminClose code={code} onClosed={apply} />
-      </header>
+      {header}
 
       {phase.name === "checking" && (
-        <p className="mt-10 text-ink-soft">내 자리를 찾는 중이에요.</p>
+        <p className="mt-10 text-ink-soft">내 자리를 찾는 중</p>
       )}
 
       {phase.name === "failed" && (
         <div className="mt-10">
           <h2 className="text-title font-bold">내 자리를 확인하지 못했어요</h2>
           <p className="mt-1.5 text-ink-soft">
-            인터넷 연결을 확인하고 다시 눌러 주세요.
+            인터넷을 확인하고 다시 눌러 주세요.
           </p>
           <button
             type="button"
@@ -171,8 +194,8 @@ export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
             <section className="mt-10">
               <h2 className="text-title font-bold">인원이 다 찼어요</h2>
               <p className="mt-1.5 text-ink-soft">
-                {room.maxPeople}명이 모두 들어와서 새로 들어올 수 없어요. 이미
-                들어온 적이 있다면 그때 쓴 기기나 내 수정 링크로 열어 주세요.
+                이미 들어온 적이 있다면 전에 쓴 기기나 내 수정 링크로 열어
+                주세요.
               </p>
             </section>
           ) : (
@@ -207,8 +230,7 @@ function ChooseSeat({
     <section className="mt-10">
       <h2 className="text-title font-bold">어느 자리로 들어갈까요?</h2>
       <p className="mt-1.5 text-ink-soft">
-        이 기기는 이미 다른 자리로 들어와 있어요. 링크의 자리로 바꾸면 지금
-        자리로는 돌아오기 어려워요.
+        링크의 자리로 바꾸면 지금 자리로 돌아오기 어려워요.
       </p>
       <div className="mt-5 flex flex-col gap-2.5">
         {[
@@ -219,7 +241,7 @@ function ChooseSeat({
             key={seat.token}
             type="button"
             onClick={() => onChoose(seat)}
-            className="press flex min-h-18 items-center gap-3 rounded-2xl bg-fill px-4 py-3 text-left"
+            className="press flex min-h-18 items-center gap-3 rounded-[0.875rem] bg-fill px-4 py-3 text-left"
           >
             <Dot color={seat.me.color} />
             <span className="min-w-0">

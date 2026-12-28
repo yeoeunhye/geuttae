@@ -10,9 +10,11 @@ const TIMEOUT_MS = 10000;
  * 방 정보를 몇 초마다 새로 가져온다. 화면이 안 보일 때는 쉬고, 다시 보이면 바로 가져온다.
  * 끝난 방은 더 바뀌지 않으므로 그만 가져온다.
  * reload는 지금 바로 다시 가져오고, apply는 서버가 이미 돌려준 최신 정보를 넣는다.
+ * leave는 이 기기에서 방을 삭제했을 때 부른다. gone이 켜지고 더 가져오지 않는다.
  */
 export function useLiveRoom(initialRoom: RoomView) {
   const [room, setRoom] = useState(initialRoom);
+  const [gone, setGone] = useState(false);
   const router = useRouter();
   const inFlight = useRef<AbortController | null>(null);
   const { code } = initialRoom;
@@ -47,9 +49,14 @@ export function useLiveRoom(initialRoom: RoomView) {
     setRoom(next);
   }, []);
 
-  const ended = room.endedText !== null;
+  const leave = useCallback(() => {
+    inFlight.current?.abort();
+    setGone(true);
+  }, []);
+
+  const finished = gone || room.endedText !== null;
   useEffect(() => {
-    if (ended) return;
+    if (finished) return;
     let timer: ReturnType<typeof setTimeout>;
     let stopped = false;
 
@@ -72,7 +79,7 @@ export function useLiveRoom(initialRoom: RoomView) {
       inFlight.current?.abort();
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [reload, ended]);
+  }, [reload, finished]);
 
-  return { room, reload, apply };
+  return { room, gone, reload, apply, leave };
 }

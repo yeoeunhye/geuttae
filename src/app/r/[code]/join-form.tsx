@@ -7,7 +7,7 @@ import type { JoinErrors, Me } from "@/lib/participants";
 import type { RoomView } from "@/lib/rooms";
 import { Dot } from "../../dot";
 import { Check } from "../../icons";
-import { primaryButton, textField } from "../../styles";
+import { bottomBar, primaryButton, textField } from "../../styles";
 import { joinRoomAction } from "./actions";
 
 type JoinState = {
@@ -63,10 +63,10 @@ export function JoinForm({
         event.preventDefault();
         startTransition(() => submit());
       }}
-      className="mt-9 flex flex-col gap-9"
+      className="mt-9 flex flex-1 flex-col gap-10"
     >
       <div>
-        <label htmlFor="nickname" className="font-semibold">
+        <label htmlFor="nickname" className="text-title font-bold">
           닉네임
         </label>
         <input
@@ -78,12 +78,12 @@ export function JoinForm({
           autoComplete="off"
           aria-invalid={nicknameError ? true : undefined}
           aria-describedby="nickname-help nickname-error"
-          placeholder={`${MAX_NICKNAME_LENGTH}자까지 쓸 수 있어요`}
-          className={`${textField} mt-2.5`}
+          placeholder={`${MAX_NICKNAME_LENGTH}자까지`}
+          className={`${textField} mt-3`}
         />
-        <p id="nickname-help" className="mt-2.5 text-sub text-ink-soft">
+        <p id="nickname-help" className="mt-2 text-sub text-ink-soft">
           {room.isAnonymous
-            ? "익명 방이라 다른 사람에게는 보이지 않아요."
+            ? "익명 방이라 아무에게도 보이지 않아요."
             : "같은 방 친구들에게 보여요."}
         </p>
         <p
@@ -96,10 +96,7 @@ export function JoinForm({
       </div>
 
       <fieldset aria-describedby="color-error">
-        <legend className="font-semibold">내 색 고르기</legend>
-        <p className="mt-1 text-sub text-ink-soft">
-          달력에서 이 색 점이 나를 나타내요.
-        </p>
+        <legend className="text-title font-bold">내 색</legend>
         <div className="mt-4 grid grid-cols-5 gap-y-4">
           {PARTICIPANT_COLORS.slice(0, room.maxPeople).map((item) => {
             const isTaken = taken.has(item.key);
@@ -119,13 +116,13 @@ export function JoinForm({
                   onChange={() => setPicked(item.key)}
                   className="peer sr-only"
                 />
-                <span className="rounded-full ring-ink ring-offset-3 ring-offset-paper peer-checked:ring-3 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-8 peer-focus-visible:outline-ink">
+                <span className="rounded-full ring-main ring-offset-3 ring-offset-paper peer-checked:ring-3 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-8 peer-focus-visible:outline-main">
                   <Dot color={item.key} size="size-11" />
                 </span>
                 <span
                   className={`flex items-center text-note ${
                     isTaken ? "line-through" : ""
-                  } ${color === item.key ? "font-semibold" : ""}`}
+                  } ${color === item.key ? "font-bold" : ""}`}
                 >
                   {color === item.key && <Check className="mr-0.5 size-3.5" />}
                   {item.name}
@@ -144,17 +141,13 @@ export function JoinForm({
         </p>
       </fieldset>
 
-      <div>
-        <button
-          type="submit"
-          disabled={pending}
-          className={primaryButton}
-        >
+      <div className={`${bottomBar} mt-auto`}>
+        <button type="submit" disabled={pending} className={primaryButton}>
           {pending ? "들어가는 중" : "들어가기"}
         </button>
         <p role="alert" className="mt-3 text-sub text-danger empty:hidden">
           {state.failed &&
-            "들어가지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
+            "들어가지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."}
         </p>
       </div>
     </form>

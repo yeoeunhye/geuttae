@@ -80,7 +80,7 @@ export function parseRoomInput(
 
   const identity = text(formData, "identity");
   if (identity !== "named" && identity !== "anonymous")
-    errors.identity = "실명과 익명 중 하나를 골라 주세요.";
+    errors.identity = "닉네임 공개와 익명 중 하나를 골라 주세요.";
 
   const unit = text(formData, "unit");
   if (unit !== "day" && unit !== "half")

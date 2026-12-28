@@ -8,7 +8,7 @@ import { Ranking } from "./ranking";
 
 const NOTHING: ReadonlySet<Slot> = new Set();
 
-/** 끝난 방의 결과. 들어온 적 없는 사람도 볼 수 있고, 아무것도 바꿀 수 없다. */
+/** 투표가 끝난 방의 결과. 들어온 적 없는 사람도 볼 수 있고, 아무것도 바꿀 수 없다. */
 export function Result({
   room,
   myColor,
@@ -31,9 +31,9 @@ export function Result({
   }
 
   return (
-    <div className="mt-8 grid gap-11 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+    <div className="mt-7 grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-16">
       <div className="lg:order-2">
-        <Ranking room={room} myColor={myColor} />
+        <Ranking room={room} final />
       </div>
 
       <section className="lg:row-span-2">
@@ -41,17 +41,17 @@ export function Result({
           startDate={room.startDate}
           endDate={room.endDate}
           splitHalfDay={room.splitHalfDay}
-          activeDate={null}
+          readOnly
+          firstDate={room.ranking[0]?.slot.slice(0, 10)}
           mySlots={mine ? new Set(mine.slots) : NOTHING}
           unsaved={NOTHING}
           peopleAt={peopleAt}
-          onPick={(date) => setPeopleDate(date)}
+          onPick={setPeopleDate}
           onShowPeople={setPeopleDate}
         />
-        <p className="mt-3 text-sub text-ink-soft">
+        <p className="mt-4 text-sub text-ink-soft">
+          {room.splitHalfDay && "선 위가 오전, 아래가 오후예요. "}
           날짜를 누르면 누가 되는지 보여요.
-          {room.splitHalfDay && " 위 칸은 오전, 아래 칸은 오후예요."}
-          {mine && " 노란 칸은 내가 고른 때예요."}
         </p>
       </section>
 

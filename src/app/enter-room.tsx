@@ -16,7 +16,7 @@ export function EnterRoom() {
       } catch {
         return {
           status: "error",
-          message: "방을 찾지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.",
+          message: "방을 찾지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.",
         };
       }
     },
@@ -33,8 +33,8 @@ export function EnterRoom() {
         startTransition(() => action(code));
       }}
     >
-      <label htmlFor="room-code" className="font-semibold">
-        방 코드를 받았나요?
+      <label htmlFor="room-code" className="text-sub font-bold">
+        받은 방 코드로 들어가기
       </label>
       <div className="mt-2 flex gap-2">
         <input

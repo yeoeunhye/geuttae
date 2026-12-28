@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 
 const GUARD = "geuttaeLeaveGuard";
-const MESSAGE = "아직 적용 안 한 날짜가 있어요. 적용하지 않고 나갈까요?";
+const MESSAGE = "적용하지 않은 투표가 있어요. 그냥 나갈까요?";
 
 /**
  * 저장 안 한 변경이 있을 때 나가려고 하면 물어본다.

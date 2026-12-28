@@ -22,35 +22,32 @@ export function Participants({
       aria-label="들어온 사람"
       className={`relative flex items-center ${room.isAnonymous ? "gap-2.5" : "gap-4"} ${
         scroll
-          ? "scrollbar-none -mx-5 overflow-x-auto px-5"
+          ? "scrollbar-none -mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0"
           : "flex-wrap gap-y-3"
       }`}
     >
-      {people.map((person) => {
-        const isMe = person.color === myColor;
-        return (
-          <li
-            key={person.color}
-            className="flex min-h-6 shrink-0 items-center gap-1.5 text-sub"
-          >
-            <Dot color={person.color} labelled={person.nickname === null} />
-            {person.nickname}
-            {isMe && (
-              <span className="rounded-full bg-pick px-2 py-0.5 text-note font-semibold">
-                나
-              </span>
-            )}
-          </li>
-        );
-      })}
+      {people.map((person) => (
+        <li
+          key={person.color}
+          className="flex min-h-7 shrink-0 items-center gap-1.5 text-sub font-medium"
+        >
+          <Dot color={person.color} labelled={person.nickname === null} />
+          {person.nickname}
+          {person.color === myColor && (
+            <span className="rounded-md bg-tint px-1.5 py-0.5 text-note font-bold text-deep">
+              나
+            </span>
+          )}
+        </li>
+      ))}
       {emptySeats > 0 && (
-        <li className="flex shrink-0 items-center gap-2.5">
+        <li className="flex shrink-0 items-center gap-2">
           <span className="sr-only">빈 자리 {emptySeats}개</span>
           {Array.from({ length: emptySeats }, (_, index) => (
             <span
               key={index}
               aria-hidden
-              className="size-5 rounded-full border-[1.5px] border-dashed border-ink-soft/50"
+              className="size-5 rounded-full border-[1.5px] border-dashed border-ink-soft/45"
             />
           ))}
         </li>

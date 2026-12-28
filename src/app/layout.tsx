@@ -2,9 +2,20 @@ import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
+const description = "친구들과 모두 되는 날을 찾아요.";
+
 export const metadata: Metadata = {
-  title: "그때",
-  description: "다 같이 되는 날로 약속을 잡아요.",
+  title: { default: "그때", template: "%s | 그때" },
+  description,
+  applicationName: "그때",
+  // 링크를 보냈을 때 메신저에 보이는 제목과 설명
+  openGraph: {
+    title: "그때",
+    description,
+    siteName: "그때",
+    type: "website",
+    locale: "ko_KR",
+  },
 };
 
 export const viewport: Viewport = {
@@ -12,7 +23,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: dark)", color: "#12161c" },
   ],
 };
 
