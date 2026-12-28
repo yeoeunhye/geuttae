@@ -3,11 +3,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { RoomPreview } from "@/backend/api/types";
-import { describePreview, PREVIEW_SIZE, SERVICE_NAME } from "./preview-text";
+import { Logo } from "@/frontend/ui/logo";
+import { describePreview, PREVIEW_SIZE } from "./preview-text";
 
 // styles/tokens.css의 밝은 화면 색. 그림 안에서는 CSS 변수를 쓸 수 없다.
 const PICK = "#dce8f5";
 const MAIN = "#4c6f9f";
+const DOT = "#ce7700";
 const INK = "#1d2530";
 const INK_SOFT = "#55606f";
 
@@ -43,20 +45,7 @@ export async function drawPreview(room: RoomPreview | null) {
           fontFamily: "Pretendard",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", fontSize: 48 }}>
-          <svg width="72" height="72" viewBox="0 0 32 32" style={{ marginRight: 20 }}>
-            <rect width="32" height="32" rx="7" fill={MAIN} />
-            <path
-              d="M9 9h13v7M6.5 22.5h19"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {SERVICE_NAME}
-        </div>
+        <Logo height={room ? 92 : 220} color={MAIN} dot={DOT} />
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{

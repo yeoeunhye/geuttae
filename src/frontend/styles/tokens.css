@@ -17,6 +17,8 @@
   --main: #4c6f9f;
   --on-main: #ffffff;
   --pick: #dce8f5;
+  /* 로고의 점. 사람 색의 주황과 같다. 로고에만 쓴다. */
+  --logo-dot: #ce7700;
   /* 서브: 물빛. 확정한 약속 날짜에만 쓴다. */
   --water: #d8ebee;
   --on-water: #1f4149;
@@ -56,6 +58,7 @@
     --main: #8aaad4;
     --on-main: #0f1a29;
     --pick: #263a55;
+    --logo-dot: #eb9942;
     --water: #1f4149;
     --on-water: #d3ecf0;
     --danger: #f0929a;
