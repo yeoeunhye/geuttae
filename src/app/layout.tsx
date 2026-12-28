@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import {
+  DEFAULT_PREVIEW_IMAGE,
   SERVICE_DESCRIPTION,
   SERVICE_NAME,
 } from "@/frontend/features/link-preview/preview-text";
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     siteName: SERVICE_NAME,
     type: "website",
     locale: "ko_KR",
+    images: [DEFAULT_PREVIEW_IMAGE],
   },
 };
 
@@ -36,6 +38,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="antialiased">
+      <head>
+        {/* 방 화면은 머리말 정보를 나중에 보내서 manifest 링크가 본문에 들어가고, 크롬이 못 읽는다. 여기에서 먼저 넣는다. */}
+        <link rel="manifest" href="/manifest.webmanifest" />
+      </head>
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
