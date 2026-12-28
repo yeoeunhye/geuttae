@@ -1,5 +1,8 @@
 // 화면이 받는 값의 모양. 화면은 application을 직접 부르지 않고 여기에서 타입만 가져간다.
 
+/** 서버가 DB에 연결하지 못했다. */
+export type Down = { status: "down" };
+
 export type { PasswordRefusal } from "@/backend/application/admin-gate";
 export type {
   CloseResult,

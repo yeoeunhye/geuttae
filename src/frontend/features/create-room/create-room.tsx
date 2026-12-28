@@ -15,6 +15,7 @@ import {
 import { formatDay } from "@/backend/domain/dates";
 import { MAX_ROOM_NAME_LENGTH, type RoomField } from "@/backend/domain/room-input";
 import { bottomBar, fieldLabel, primaryButton, textField } from "@/frontend/styles/class-names";
+import { DownNotice } from "@/frontend/ui/down-notice";
 import { MemoField } from "@/frontend/ui/memo-field";
 import { DateField } from "./date-field";
 import { PeopleStepper } from "./people-stepper";
@@ -176,6 +177,7 @@ function CreateRoomFlow() {
             {state.status === "failed" &&
               "방을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."}
           </p>
+          {state.status === "down" && <DownNotice toastAbove="button" />}
           <button type="submit" disabled={pending} className={primaryButton}>
             {pending ? "만드는 중" : "방 만들기"}
           </button>

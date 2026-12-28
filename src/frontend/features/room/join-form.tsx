@@ -9,13 +9,14 @@ import {
 } from "@/backend/domain/participant";
 import type { Seat } from "@/frontend/lib/seat";
 import { bottomBar, fieldLabel, primaryButton, textField } from "@/frontend/styles/class-names";
+import { DOWN_RETRY } from "@/frontend/ui/down-notice";
 import { Dot } from "@/frontend/ui/dot";
 
 type JoinState = {
   errors: JoinErrors;
   /** 안내가 가리키는 닉네임. 고쳐 쓰기 시작하면 안내를 지우는 데 쓴다. */
   sentNickname: string;
-  failed: boolean;
+  failed: "none" | "offline" | "down";
 };
 
 export function JoinForm({
@@ -44,13 +45,13 @@ export function JoinForm({
         return {
           errors: result.status === "invalid" ? result.errors : {},
           sentNickname: nickname,
-          failed: false,
+          failed: result.status === "down" ? "down" : "none",
         };
       } catch {
-        return { errors: {}, sentNickname: nickname, failed: true };
+        return { errors: {}, sentNickname: nickname, failed: "offline" };
       }
     },
-    { errors: {}, sentNickname: "", failed: false },
+    { errors: {}, sentNickname: "", failed: "none" },
   );
   // 고친 칸의 안내는 바로 지운다.
   const nicknameError =
@@ -146,7 +147,8 @@ export function JoinForm({
           {pending ? "들어가는 중" : "들어가기"}
         </button>
         <p role="alert" className="mt-3 text-sub text-danger empty:hidden">
-          {state.failed &&
+          {state.failed === "down" && DOWN_RETRY}
+          {state.failed === "offline" &&
             "들어가지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."}
         </p>
       </div>

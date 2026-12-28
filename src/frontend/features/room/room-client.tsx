@@ -16,6 +16,7 @@ import type { Seat } from "@/frontend/lib/seat";
 import { forgetRoom, saveSeat } from "@/frontend/lib/seat-storage";
 import { primaryButton } from "@/frontend/styles/class-names";
 import { resolvePhase, type Phase } from "./find-seat";
+import { DownBar } from "./down-bar";
 import { HomeTab } from "./home-tab";
 import { KakaoNotice } from "./kakao-notice";
 import { RoomEntrance } from "./room-entrance";
@@ -27,7 +28,7 @@ const page = "mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-6";
 
 export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
   const router = useRouter();
-  const { room, gone, reload, apply, leave } = useLiveRoom(initialRoom);
+  const { room, gone, down, reload, apply, leave } = useLiveRoom(initialRoom);
   const [phase, setPhase] = useState<Phase>({ name: "checking" });
   const [attempt, setAttempt] = useState(0);
   const { code, name } = room;
@@ -48,17 +49,15 @@ export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
     let cancelled = false;
 
     async function check() {
-      try {
-        const next = await resolvePhase(code);
-        if (cancelled) return;
+      const next = await resolvePhase(code);
+      if (cancelled) return;
+      // 연결 문제면 저장된 토큰도 링크의 토큰도 지우지 않는다.
+      if (next.name !== "failed") {
         if (next.name === "member") saveSeat(code, next.seat.token, name);
         if (next.name === "guest") forgetRoom(code);
         if (readLinkToken() !== null) clearLinkToken();
-        setPhase(next);
-      } catch {
-        // 연결 문제일 뿐이니 저장된 토큰은 지우지 않는다.
-        if (!cancelled) setPhase({ name: "failed" });
       }
+      setPhase(next);
     }
 
     // 방이 이미 열린 탭에 수정 링크를 붙여 넣으면 새로고침 없이 # 뒤만 바뀐다.
@@ -141,7 +140,21 @@ export function RoomClient({ initialRoom }: { initialRoom: RoomView }) {
   const topBar = (
     <>
       <TopBar roomCode={code} views={views} />
-      {!ended && <KakaoNotice code={code} token={seat?.token ?? null} />}
+      {down && (
+        <DownBar
+          toastAbove={
+            !seat && !ended
+              ? "button"
+              : tab === "vote" && !ended
+                ? "tabsAndButton"
+                : "tabs"
+          }
+          onRetry={reload}
+        />
+      )}
+      {!down && !ended && (
+        <KakaoNotice code={code} token={seat?.token ?? null} />
+      )}
     </>
   );
 

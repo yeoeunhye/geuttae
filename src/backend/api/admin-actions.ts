@@ -6,10 +6,12 @@ import {
 } from "@/backend/bootstrap/admin-client";
 import { getServices } from "@/backend/bootstrap/services";
 import type { AdminClient } from "@/backend/domain/admin";
+import { orDown } from "./down";
 import type {
   CloseResult,
   ConfirmResult,
   DeleteResult,
+  Down,
   EditResult,
 } from "./types";
 
@@ -19,7 +21,7 @@ export async function changeMemoAction(
   code: string,
   password: string,
   memo: string,
-): Promise<EditResult> {
+): Promise<EditResult | Down> {
   return asAdmin((admin, client) =>
     admin.changeMemo(String(code), String(password), String(memo), client),
   );
@@ -29,7 +31,7 @@ export async function changeDeadlineAction(
   code: string,
   password: string,
   deadline: string,
-): Promise<EditResult> {
+): Promise<EditResult | Down> {
   return asAdmin((admin, client) =>
     admin.changeDeadline(
       String(code),
@@ -43,7 +45,7 @@ export async function changeDeadlineAction(
 export async function closeVoteAction(
   code: string,
   password: string,
-): Promise<CloseResult> {
+): Promise<CloseResult | Down> {
   return asAdmin((admin, client) =>
     admin.closeVote(String(code), String(password), client),
   );
@@ -53,7 +55,7 @@ export async function confirmDateAction(
   code: string,
   password: string,
   slot: string,
-): Promise<ConfirmResult> {
+): Promise<ConfirmResult | Down> {
   return asAdmin((admin, client) =>
     admin.confirmDate(String(code), String(password), String(slot), client),
   );
@@ -62,7 +64,7 @@ export async function confirmDateAction(
 export async function deleteRoomAction(
   code: string,
   password: string,
-): Promise<DeleteResult> {
+): Promise<DeleteResult | Down> {
   return asAdmin((admin, client) =>
     admin.deleteRoom(String(code), String(password), client),
   );
@@ -73,7 +75,7 @@ async function asAdmin<Result extends { status: string }>(
   run: (admin: AdminService, client: AdminClient) => Promise<Result>,
 ) {
   const client = await readAdminClient();
-  const result = await run(getServices().admin, client);
+  const result = await orDown(() => run(getServices().admin, client));
   if (result.status === "wrong" || result.status === "locked")
     await rememberAdminClient(client);
   return result;

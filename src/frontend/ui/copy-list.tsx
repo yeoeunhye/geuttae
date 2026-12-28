@@ -6,27 +6,30 @@ import { CopyIcon } from "./icons";
 /** 실패 안내는 글자를 길게 누를 때까지 읽을 수 있게 더 오래 둔다. */
 const FAILED_MS = 5000;
 
+/** 안내가 가리면 안 되는 아래쪽 막대 */
 const TOAST_PLACE = {
   tabs: "bottom-[calc(var(--bar-tabs)+1rem)]",
+  /** 투표 탭처럼 탭 위에 버튼이 하나 더 있을 때 */
+  tabsAndButton: "bottom-[calc(var(--bar-tabs)+5.75rem)]",
   button: "bottom-[calc(5.5rem+max(1rem,env(safe-area-inset-bottom)))]",
 };
+
+export type ToastAbove = keyof typeof TOAST_PLACE;
 
 /** 이름, 값, 복사 아이콘이 한 줄인 목록. 긴 값은 …로 줄여 보여 주고 복사는 전체를 한다. */
 export function CopyList({
   items,
   toastAbove,
 }: {
-  /** label은 받침 없이 끝나야 한다. "링크가 복사되었어요!"처럼 "가"를 붙인다. */
   items: { label: string; value: string }[];
-  /** 안내가 가리면 안 되는 아래쪽 막대 */
-  toastAbove: keyof typeof TOAST_PLACE;
+  toastAbove: ToastAbove;
 }) {
   const [toast, showToast] = useToast();
   const [copyBlocked, setCopyBlocked] = useState(false);
 
   async function copy(label: string, value: string) {
     if (await copyText(value)) {
-      showToast(`${label}가 복사되었어요!`);
+      showToast(`${label}${subjectParticle(label)} 복사되었어요!`);
       return;
     }
     setCopyBlocked(true);
@@ -74,4 +77,10 @@ export function CopyList({
       </div>
     </>
   );
+}
+
+/** "링크가", "이메일이"처럼 마지막 글자에 받침이 있는지에 맞춘다. */
+function subjectParticle(label: string) {
+  const last = label.charCodeAt(label.length - 1) - "가".charCodeAt(0);
+  return last % 28 === 0 ? "가" : "이";
 }

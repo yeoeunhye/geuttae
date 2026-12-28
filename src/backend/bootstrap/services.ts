@@ -35,6 +35,7 @@ function connectServices() {
     }),
     votes: createVoteService({ rooms, participants, votes, secrets, clock }),
     admin: createAdminService({ rooms, gate, clock }),
+    pingDatabase: rooms.ping,
   };
 }
 

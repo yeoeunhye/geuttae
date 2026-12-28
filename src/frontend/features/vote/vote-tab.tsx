@@ -12,6 +12,7 @@ import {
 } from "@/backend/domain/slots";
 import type { Seat } from "@/frontend/lib/seat";
 import { primaryButton, secondaryButton } from "@/frontend/styles/class-names";
+import { DOWN_TITLE } from "@/frontend/ui/down-notice";
 import { Calendar, type SlotPerson } from "./calendar";
 import { ColorLegend } from "./color-legend";
 import { PeopleDialog } from "./people-dialog";
@@ -37,9 +38,9 @@ export function VoteTab({
   // draft가 null이면 고친 것이 없다는 뜻이고, 서버에 저장된 선택을 그대로 보여 준다.
   const [draft, setDraft] = useState<ReadonlySet<Slot> | null>(null);
   const [peopleDate, setPeopleDate] = useState<string | null>(null);
-  const [notice, setNotice] = useState<"none" | "saved" | "failed" | "denied">(
-    "none",
-  );
+  const [notice, setNotice] = useState<
+    "none" | "saved" | "failed" | "down" | "denied"
+  >("none");
   const [saving, startSaving] = useTransition();
   const [wholeDay, setWholeDay] = useState(false);
   const [voted, setVoted] = useState(me.voted);
@@ -104,6 +105,8 @@ export function VoteTab({
     if (saving) return "적용하는 중";
     if (notice === "failed")
       return "적용하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.";
+    if (notice === "down")
+      return `${DOWN_TITLE} 고른 날짜는 그대로 있으니 잠시 뒤에 다시 눌러 주세요.`;
     if (notice === "denied")
       return "내 자리를 확인하지 못했어요. 새로고침해 주세요.";
     if (dirty) return `${unsaved.size}칸 적용 전`;
@@ -123,6 +126,10 @@ export function VoteTab({
           setDraft((current) => (current === sent ? null : current));
           setNotice("saved");
           setVoted(true);
+        } else if (result.status === "down") {
+          setNotice("down");
+          // 위쪽 안내도 바로 뜨게 한다.
+          await onReload();
         } else if (result.status === "unavailable") {
           await onReload();
         } else {
@@ -165,7 +172,7 @@ export function VoteTab({
         <p
           role="status"
           className={`mb-2 text-sub empty:hidden ${
-            notice === "failed" || notice === "denied"
+            notice === "failed" || notice === "down" || notice === "denied"
               ? "text-danger"
               : "text-ink-soft"
           }`}

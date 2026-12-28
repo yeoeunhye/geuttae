@@ -7,6 +7,9 @@ import type { Slot } from "@/backend/domain/slots";
 // 서비스가 바깥에 부탁하는 일의 목록. 실제로 어떻게 하는지는 infrastructure가 정한다.
 // 저장하다가 난 오류는 던지고, 규칙에 걸린 것만 값으로 돌려준다.
 
+/** DB에 닿지 못했다. 방이 없거나 코드가 틀린 것과 섞이지 않게 따로 구분한다. */
+export class DatabaseDownError extends Error {}
+
 export type Clock = { now: () => Date };
 
 export type RoomRepository = {
@@ -23,6 +26,8 @@ export type RoomRepository = {
   confirm: (code: string, slot: Slot) => Promise<void>;
   /** 참여자, 선택, 비밀번호 횟수도 함께 지워진다. */
   remove: (code: string) => Promise<void>;
+  /** DB가 답하는지만 아주 가볍게 확인한다. */
+  ping: () => Promise<void>;
 };
 
 export type Participant = {

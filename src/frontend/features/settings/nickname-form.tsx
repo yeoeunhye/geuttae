@@ -8,6 +8,7 @@ import {
   secondaryButton,
   textField,
 } from "@/frontend/styles/class-names";
+import { DOWN_RETRY } from "@/frontend/ui/down-notice";
 
 export function NicknameForm({
   room,
@@ -35,6 +36,8 @@ export function NicknameForm({
           onRenamed(result.me);
         } else if (result.status === "invalid") {
           setError(result.message);
+        } else if (result.status === "down") {
+          setError(DOWN_RETRY);
         } else {
           setError(
             result.status === "denied"

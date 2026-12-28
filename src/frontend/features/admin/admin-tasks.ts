@@ -1,4 +1,5 @@
 import type { PasswordRefusal } from "@/backend/api/types";
+import { DOWN_RETRY } from "@/frontend/ui/down-notice";
 
 export type Task = "memo" | "deadline" | "close" | "confirm" | "delete";
 
@@ -57,7 +58,7 @@ export const TASKS: Record<
 
 /** 하지 못한 까닭을 화면에 보일 글로 바꾼다. */
 export function describeRefusal(
-  refusal: PasswordRefusal | { status: "missing" | "open" | "ended" | "invalid" },
+  refusal: PasswordRefusal | { status: "missing" | "open" | "ended" | "invalid" | "down" },
   failed: string,
 ) {
   switch (refusal.status) {
@@ -71,6 +72,8 @@ export function describeRefusal(
       return "투표가 끝난 뒤에 확정할 수 있어요.";
     case "ended":
       return "투표가 끝나서 마감 시각을 바꿀 수 없어요.";
+    case "down":
+      return DOWN_RETRY;
     case "invalid":
     case "busy":
       return failed;

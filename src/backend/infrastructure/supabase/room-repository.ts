@@ -113,5 +113,10 @@ export function createRoomRepository(db: Database): RoomRepository {
       const { error } = await db.from("rooms").delete().eq("code", code);
       if (error) throw dbError("방 삭제", error);
     },
+
+    async ping() {
+      const { error } = await db.from("rooms").select("code").limit(1);
+      if (error) throw dbError("DB 확인", error);
+    },
   };
 }

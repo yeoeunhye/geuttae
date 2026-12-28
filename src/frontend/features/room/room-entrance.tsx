@@ -1,6 +1,7 @@
 import type { RoomView } from "@/backend/api/types";
 import type { Seat } from "@/frontend/lib/seat";
 import { primaryButton } from "@/frontend/styles/class-names";
+import { DOWN_RETRY } from "@/frontend/ui/down-notice";
 import { ChooseSeat } from "./choose-seat";
 import type { Phase } from "./find-seat";
 import { JoinForm } from "./join-form";
@@ -41,7 +42,7 @@ export function RoomEntrance({
             내 자리를 확인하지 못했어요
           </h2>
           <p className="mt-1 text-ink-soft">
-            인터넷을 확인하고 다시 눌러 주세요.
+            {phase.down ? DOWN_RETRY : "인터넷을 확인하고 다시 눌러 주세요."}
           </p>
           <button
             type="button"

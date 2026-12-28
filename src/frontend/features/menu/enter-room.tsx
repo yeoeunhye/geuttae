@@ -8,6 +8,7 @@ import {
 } from "@/backend/api/room-actions";
 import { confirmLeave } from "@/frontend/lib/leave-check";
 import { fieldLabel, secondaryButton, textField } from "@/frontend/styles/class-names";
+import { DownNotice } from "@/frontend/ui/down-notice";
 
 export function EnterRoom({
   id = "room-code",
@@ -82,6 +83,11 @@ export function EnterRoom({
       >
         {message}
       </p>
+      {state.status === "down" && (
+        <div className="mt-4">
+          <DownNotice toastAbove="button" />
+        </div>
+      )}
     </form>
   );
 }
