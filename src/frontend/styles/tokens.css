@@ -1,0 +1,104 @@
+/* 디자인 값을 모은 곳: 색, 막대 높이, 글꼴, 글자 크기. 간격은 Tailwind 기본 단위(1 = 4px)를 쓴다. */
+
+/* 색은 밝은 화면과 어두운 화면이 한 쌍이다. 쓰임새는 docs/DESIGN.md에 있다. */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --sheet: #ffffff;
+  --fill: #f1f4f8;
+  --ink: #1d2530;
+  --ink-soft: #55606f;
+  /* 빈 입력 칸의 안내 글씨. 입력한 글자와 헷갈리지 않게 흐리지만 4.5:1은 넘는다. */
+  --hint: #6c7684;
+  --line: #dfe5ec;
+  /* 입력 칸의 밑줄. 눈에 띄어야 해서 구분선보다 진하다. */
+  --edge: #88929f;
+  /* 메인: 안개 파랑. 가장 중요한 버튼과 고른 것에만 쓴다. pick은 고른 것의 옅은 바탕 */
+  --main: #4c6f9f;
+  --on-main: #ffffff;
+  --pick: #dce8f5;
+  /* 서브: 물빛. 확정한 약속 날짜에만 쓴다. */
+  --water: #d8ebee;
+  --on-water: #1f4149;
+  --danger: #b03a45;
+  --on-danger: #ffffff;
+
+  /* 1~3위 메달. 숫자가 들어 있어서 밝은 화면과 어두운 화면에서 같은 색을 쓴다. */
+  --gold: #ecc65c;
+  --on-gold: #4a3206;
+  --silver: #c9d1da;
+  --on-silver: #26303b;
+  --bronze: #d9a283;
+  --on-bronze: #3a1a08;
+
+  /* 위아래에 고정된 막대의 높이. 노치와 홈 막대 자리까지 더한 값이다. */
+  --bar-top: calc(3.25rem + env(safe-area-inset-top));
+  --bar-tabs: calc(3.75rem + env(safe-area-inset-bottom));
+}
+
+/* 넓은 화면에서는 탭이 위쪽 막대 안으로 올라간다. */
+@media (width >= 64rem) {
+  :root {
+    --bar-tabs: 0px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12161c;
+    --sheet: #1b2129;
+    --fill: #1f262f;
+    --ink: #edf1f6;
+    --ink-soft: #a7b2bf;
+    --hint: #8b97a5;
+    --line: #2b343f;
+    --edge: #717d8c;
+    --main: #8aaad4;
+    --on-main: #0f1a29;
+    --pick: #263a55;
+    --water: #1f4149;
+    --on-water: #d3ecf0;
+    --danger: #f0929a;
+    --on-danger: #2a0b0f;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-fill: var(--fill);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-hint: var(--hint);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-main: var(--main);
+  --color-on-main: var(--on-main);
+  --color-pick: var(--pick);
+  --color-water: var(--water);
+  --color-on-water: var(--on-water);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+
+  /* 어느 기기에서나 같은 모양으로 보이게 한 가지 글꼴만 쓴다. */
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 글자는 제목 20, 본문 16, 보조 14 세 단계다. display는 첫 화면 제목과 확정한 날짜에만,
+     tiny는 달력 요일과 "+n", 아래쪽 탭 이름에만 쓴다.
+     본문은 16px보다 작게 하지 않는다. 더 작으면 아이폰이 입력 칸을 누를 때 화면을 확대한다. */
+  --text-display: 1.625rem;
+  --text-display--line-height: 2.125rem;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-title--letter-spacing: -0.02em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--letter-spacing: -0.01em;
+  --text-sub: 0.875rem;
+  --text-sub--line-height: 1.25rem;
+  --text-sub--letter-spacing: -0.005em;
+  --text-tiny: 0.75rem;
+  --text-tiny--line-height: 1rem;
+}

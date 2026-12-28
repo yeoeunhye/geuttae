@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  /* 입력 칸이나 버튼으로 초점이 옮겨 갈 때 위아래 막대 밑에 숨지 않게 한다. */
+  html {
+    scroll-padding-top: calc(var(--bar-top) + 1rem);
+    scroll-padding-bottom: calc(var(--bar-tabs) + 7rem);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--main);
+    outline-offset: 2px;
+  }
+
+  /* 아이폰은 날짜 칸의 글자를 가운데에 둔다. 다른 입력 칸처럼 왼쪽에 맞춘다. */
+  ::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
+
+/* 누르면 살짝 작아지고 흐려진다. */
+@utility press {
+  touch-action: manipulation;
+  transition:
+    scale 150ms ease-out,
+    opacity 150ms ease-out,
+    background-color 150ms ease-out;
+  &:active:not(:disabled) {
+    scale: 0.98;
+    opacity: 0.8;
+  }
+}
+
+/* 참여자 색 점. 가운데 색과 바깥 색이 다르면 두 겹으로 보인다. */
+@utility dot {
+  background: radial-gradient(
+    closest-side,
+    var(--dot-core) 46%,
+    var(--dot-edge) 54%
+  );
+  --dot-core: var(--core);
+  --dot-edge: var(--edge);
+  @media (prefers-color-scheme: dark) {
+    --dot-core: var(--core-dark);
+    --dot-edge: var(--edge-dark);
+  }
+}
+
+/* 시트와 창의 바탕. 어두운 화면에서는 바탕이 밝아지므로 그 위의 회색도 한 단계 밝힌다. */
+@utility sheet-surface {
+  background: var(--sheet);
+  @media (prefers-color-scheme: dark) {
+    --fill: #2b343f;
+    --line: #37424f;
+  }
+}
+
+/* 화면을 막는 창. 휴대폰에서는 아래에서 올라오고, 넓은 화면에서는 가운데에 뜬다. */
+@utility bottom-sheet {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  border-radius: 0.75rem 0.75rem 0 0;
+  transition: translate 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  @starting-style {
+    translate: 0 100%;
+  }
+  @media (width >= 40rem) {
+    max-width: 24rem;
+    margin: auto;
+    border-radius: 0.75rem;
+    @starting-style {
+      translate: 0 1.5rem;
+    }
+  }
+}
+
+/* 오른쪽에서 밀려 나오는 메뉴 */
+@utility side-sheet {
+  inset: 0 0 0 auto;
+  width: min(23rem, 100vw - 2.5rem);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overscroll-behavior: contain;
+  transition: translate 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  @starting-style {
+    translate: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition-duration: 1ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

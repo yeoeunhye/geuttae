@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
-import "./globals.css";
+import "@/frontend/styles/globals.css";
 
 const description = "친구들과 모두 되는 날을 찾아요.";
 
@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: { default: "그때", template: "%s | 그때" },
   description,
   applicationName: "그때",
+  // 메모에 적힌 숫자나 주소를 아이폰이 저절로 링크로 바꾸지 않게 한다.
+  formatDetection: { telephone: false, date: false, address: false, email: false },
   // 링크를 보냈을 때 메신저에 보이는 제목과 설명
   openGraph: {
     title: "그때",

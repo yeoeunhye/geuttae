@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { getRoom, toRoomView } from "@/lib/rooms";
-import { primaryButton } from "../../styles";
-import { RoomClient } from "./room-client";
+import { loadRoom } from "@/backend/api/room-queries";
+import { RoomClient } from "@/frontend/features/room/room-client";
+import { RoomLoading } from "@/frontend/features/room/room-loading";
+import { RoomMissing } from "@/frontend/features/room/room-missing";
 
 export const metadata: Metadata = {
   title: "약속 방",
@@ -13,47 +13,19 @@ export const metadata: Metadata = {
 
 export default function RoomPage({ params }: PageProps<"/r/[code]">) {
   return (
-    <main className="flex flex-1 flex-col px-5 pt-6 lg:pt-10">
-      <Suspense
-        fallback={
-          <p className="mx-auto w-full max-w-md text-ink-soft">방을 여는 중</p>
-        }
-      >
-        {params.then(({ code }) => (
-          <RoomLoader code={code} />
-        ))}
-      </Suspense>
-    </main>
+    <Suspense fallback={<RoomLoading />}>
+      {params.then(({ code }) => (
+        <RoomLoader code={code} />
+      ))}
+    </Suspense>
   );
 }
 
 async function RoomLoader({ code }: { code: string }) {
-  const room = await getRoom(code);
-
-  if (!room)
-    return (
-      <Notice title="없는 방이에요">
-        코드나 링크를 다시 확인해 주세요.
-      </Notice>
-    );
-
-  return <RoomClient key={room.code} initialRoom={toRoomView(room)} />;
-}
-
-function Notice({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mx-auto w-full max-w-md pt-4">
-      <h1 className="text-large font-extrabold">{title}</h1>
-      <p className="mt-1.5 text-ink-soft">{children}</p>
-      <Link href="/" className={`${primaryButton} mt-8`}>
-        처음으로
-      </Link>
-    </div>
+  const room = await loadRoom(code);
+  return room ? (
+    <RoomClient key={room.code} initialRoom={room} />
+  ) : (
+    <RoomMissing code={code} />
   );
 }
