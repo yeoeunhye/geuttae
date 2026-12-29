@@ -9,4 +9,6 @@
 3. Supabase SQL Editor에서 `supabase/migrations`의 SQL 파일을 번호 순서대로 한 번씩 실행한다.
 4. `npm run dev` 후 http://localhost:3000 을 연다.
 ---
-| 배포완료 : https://geuttae-meet.vercel.app
+## 배포완료
+
+- https://geuttae-meet.vercel.app
